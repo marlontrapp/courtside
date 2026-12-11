@@ -82,6 +82,7 @@ class ClubSpec:
     access: str
     courts: tuple[CourtSpec, ...]
     tz: str = "America/Sao_Paulo"
+    currency: str = "BRL"
     address: str = ""
     active: bool = True
     open_at: time = time(7)
@@ -140,6 +141,7 @@ CLUBS: tuple[ClubSpec, ...] = (
         name="Lisboa Tennis Club",
         access=OPEN,
         tz="Europe/Lisbon",  # slots come back with a +00:00/+01:00 offset
+        currency="EUR",
         address="Av. da Liberdade, Lisboa",
         open_at=time(8),
         close_at=time(21),
@@ -297,11 +299,15 @@ def _ensure_clubs(result: SeedResult) -> tuple[dict[str, Club], dict[tuple[str, 
                 "name": spec.name,
                 "access_type": spec.access,
                 "timezone": spec.tz,
+                "currency": spec.currency,
                 "address": spec.address,
                 "is_active": spec.active,
             },
         )
         result.clubs_created += created
+        if not club.currency:
+            club.currency = spec.currency
+            club.save(update_fields=["currency"])
         clubs[spec.key] = club
         for court_spec in spec.courts:
             court, created = Court.objects.get_or_create(

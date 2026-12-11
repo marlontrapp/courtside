@@ -73,6 +73,13 @@ class AuthTests(CourtListAPITestCase):
 
 
 class ResponseShapeTests(CourtListAPITestCase):
+    def test_club_currency_is_returned_with_court_prices(self):
+        self.club_b.currency = "EUR"
+        self.club_b.save(update_fields=["currency"])
+        response = self.get(club=str(self.club_b.id))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["results"][0]["club"]["currency"], "EUR")
+
     def test_court_payload(self):
         response = self.get(date=TOMORROW.isoformat(), club=str(self.club_b.id))
 
@@ -94,6 +101,7 @@ class ResponseShapeTests(CourtListAPITestCase):
                 "slug": "club-b",
                 "timezone": "America/Sao_Paulo",
                 "access_type": "OPEN",
+                "currency": "",
             },
         )
         self.assertEqual(

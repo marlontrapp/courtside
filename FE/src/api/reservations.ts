@@ -46,7 +46,12 @@ const reservationSchema = z.object({
   court: z.object({
     id: z.string(),
     name: z.string(),
-    club: z.object({ id: z.string(), name: z.string(), timezone: z.string() }),
+    club: z.object({
+      id: z.string(),
+      name: z.string(),
+      timezone: z.string(),
+      currency: z.string().optional(),
+    }),
   }),
   start: z.string(),
   end: z.string(),

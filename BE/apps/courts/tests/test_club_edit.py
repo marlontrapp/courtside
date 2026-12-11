@@ -25,7 +25,7 @@ class ClubDetailGetTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(
             set(response.data),
-            {"id", "name", "slug", "address", "timezone", "access_type",
+            {"id", "name", "slug", "address", "timezone", "currency", "access_type",
              "cancellation_window_hours", "is_active", "approval_status", "rejection_reason",
              "created_at", "updated_at"},
         )
@@ -59,6 +59,23 @@ class ClubEditAPITests(APITestCase):
 
     def patch(self, data):
         return self.client.patch(url(self.club), data, format="json")
+
+    def test_currency_is_explicit_and_can_be_updated(self):
+        self.assertEqual(self.club.currency, "")
+        response = self.patch({"currency": "EUR"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["currency"], "EUR")
+        self.club.refresh_from_db()
+        self.assertEqual(self.club.currency, "EUR")
+        # A currency is not derived from the timezone.
+        self.assertEqual(self.club.timezone, "America/Sao_Paulo")
+
+    def test_currency_rejects_malformed_codes(self):
+        for value in ("eur", "EU", "EURO", "123"):
+            with self.subTest(value=value):
+                response = self.patch({"currency": value})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("currency", response.data)
 
     def test_staff_can_edit_every_setting_but_name_and_address(self):
         response = self.patch({
@@ -102,6 +119,7 @@ class ClubEditAPITests(APITestCase):
                 "slug": "ace-club",
                 "address": "Rua X, 10",
                 "timezone": "America/Sao_Paulo",
+                "currency": "",
                 "access_type": "OPEN",
                 "cancellation_window_hours": 1,
                 "is_active": True,

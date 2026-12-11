@@ -142,7 +142,7 @@ class CourtSerializer(serializers.ModelSerializer):
 class ClubSummarySerializer(serializers.ModelSerializer):
     class Meta:
         model = Club
-        fields = ["id", "name", "slug", "timezone", "access_type"]
+        fields = ["id", "name", "slug", "timezone", "access_type", "currency"]
 
 
 class TimeSlotSerializer(serializers.Serializer):
@@ -244,6 +244,7 @@ class ClubSerializer(serializers.ModelSerializer):
             "slug",
             "address",
             "timezone",
+            "currency",
             "access_type",
             "cancellation_window_hours",
             "is_active",
@@ -301,7 +302,7 @@ class ClubUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Club
-        fields = ["timezone", "access_type", "cancellation_window_hours", "is_active"]
+        fields = ["timezone", "currency", "access_type", "cancellation_window_hours", "is_active"]
         extra_kwargs = {field: {"required": False} for field in fields}
 
     def validate_timezone(self, value: str) -> str:

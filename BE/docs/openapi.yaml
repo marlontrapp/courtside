@@ -3207,6 +3207,11 @@ components:
         timezone:
           type: string
           readOnly: true
+        currency:
+          type: string
+          readOnly: true
+          description: ISO 4217 currency for all court rates and fees. Leave blank
+            if not yet configured.
         access_type:
           allOf:
           - $ref: '#/components/schemas/AccessTypeEnum'
@@ -3252,6 +3257,7 @@ components:
       - approval_status
       - cancellation_window_hours
       - created_at
+      - currency
       - id
       - is_active
       - name
@@ -3322,6 +3328,11 @@ components:
         timezone:
           type: string
           readOnly: true
+        currency:
+          type: string
+          readOnly: true
+          description: ISO 4217 currency for all court rates and fees. Leave blank
+            if not yet configured.
         access_type:
           allOf:
           - $ref: '#/components/schemas/AccessTypeEnum'
@@ -3377,6 +3388,7 @@ components:
       - approval_status
       - cancellation_window_hours
       - created_at
+      - currency
       - id
       - is_active
       - name
@@ -3448,6 +3460,15 @@ components:
 
             * `OPEN` - Open to all players
             * `MEMBERS_ONLY` - Members only
+        currency:
+          description: ISO 4217 currency for all court rates and fees. Leave blank
+            if not yet configured.
+          oneOf:
+          - type: string
+            pattern: ^[A-Z]{3}$
+            maxLength: 3
+          - type: string
+            maxLength: 0
       required:
       - id
       - name
@@ -4233,6 +4254,15 @@ components:
           type: string
           minLength: 1
           maxLength: 64
+        currency:
+          description: ISO 4217 currency for all court rates and fees. Leave blank
+            if not yet configured.
+          oneOf:
+          - type: string
+            pattern: ^[A-Z]{3}$
+            maxLength: 3
+          - type: string
+            maxLength: 0
         access_type:
           allOf:
           - $ref: '#/components/schemas/AccessTypeEnum'

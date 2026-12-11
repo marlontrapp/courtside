@@ -9,7 +9,13 @@ import {
   type ReservationRequest,
 } from '@/api/reservations'
 import { CourtsPage } from '@/pages/CourtsPage'
-import { makeCourt, makePage, makePlayer, makeReservation } from '@/test/factories'
+import {
+  makeClub,
+  makeCourt,
+  makePage,
+  makePlayer,
+  makeReservation,
+} from '@/test/factories'
 import { jsonResponse, mockFetch } from '@/test/fetch'
 import { freezeDate, renderWithProviders } from '@/test/render'
 
@@ -101,6 +107,17 @@ async function openSlot(user: User, name = 'Book Court 1 - Guga today, 17:00–1
 }
 
 describe('Booking a court', () => {
+  it('shows currency codes on court rates, lighting fees, and estimated totals', async () => {
+    const user = userEvent.setup()
+    mockApi({ courts: [guga({ club: makeClub({ currency: 'BRL' }) })] })
+    renderPage()
+    const dialog = await openSlot(user)
+    expect(screen.getByRole('article')).toHaveTextContent(/BRL\s+120\.00/)
+    expect(within(dialog).getByText(/BRL\s+120\.00/)).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('checkbox', { name: /Include lighting/ }),
+    ).toHaveAccessibleName(/BRL\s+30\.00/)
+  })
   beforeEach(() => {
     freezeDate()
     // Django's CSRF cookie, sent back as X-CSRFToken on the POST.
