@@ -2441,8 +2441,9 @@ paths:
   /api/v1/me/:
     get:
       operationId: me_retrieve
-      description: The logged-in user's account — the only endpoint returning a user's
-        email (their own).
+      description: 'The signed-in user and how they can act: player profile flag,
+        site staff flag, and the clubs they can work in with today''s staff roles.
+        Still the only endpoint returning a user''s email (their own).'
       summary: My account
       tags:
       - Profile
@@ -2453,7 +2454,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Account'
+                $ref: '#/components/schemas/Me'
           description: ''
         '403':
           content:
@@ -3974,6 +3975,45 @@ components:
       - booking_rules
       - detail
       - hint
+    Me:
+      type: object
+      description: |-
+        The signed-in user: who they are and how they can act — as a player (has a
+        player profile), and/or in the clubs they help run (`clubs`, by name).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        is_player:
+          type: boolean
+          readOnly: true
+        is_site_staff:
+          type: boolean
+          readOnly: true
+        clubs:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - clubs
+      - email
+      - id
+      - is_player
+      - is_site_staff
     NonFieldErrors:
       type: object
       properties:
