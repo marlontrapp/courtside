@@ -141,6 +141,10 @@ too. Use `make stop` to stop a database/Redis left running (e.g. after
 
 ## API
 
+### Club currencies
+
+Set each club's `currency` to its uppercase three-letter ISO 4217 code (for example `BRL` or `EUR`) in Django admin or via `PATCH /api/v1/clubs/<id>/`. Rates and fees use that currency; the frontend displays its code on prices and totals. Existing clubs remain unconfigured after migration and show “Currency not specified” until configured—currency is never inferred from timezone. Development seeds use BRL for Brazilian clubs and EUR for Lisboa, filling only missing currency values.
+
 The API is documented in **[`docs/openapi.yaml`](docs/openapi.yaml)** (OpenAPI 3):
 every endpoint with its parameters, request and response bodies, status
 codes and examples, plus an overview — authentication (session login + CSRF,

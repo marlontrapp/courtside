@@ -15,7 +15,7 @@ export function Card({ selected = false, className, children, ...props }: CardPr
   return (
     <div
       className={cn(
-        'border border-line/20 bg-ink/30 p-4 transition',
+        'border border-line/35 bg-ink/85 p-4 transition',
         selected && 'border-ball bg-ball/10',
         className,
       )}
@@ -43,7 +43,7 @@ export function SelectableCard({
       type={type}
       aria-pressed={selected}
       className={cn(
-        'w-full cursor-pointer border border-line/20 border-l-[3px] border-l-line/20 bg-ink/30 p-4 text-left transition hover:border-line/40 hover:border-l-line/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ball/30',
+        'w-full cursor-pointer border border-line/35 border-l-[3px] border-l-line/35 bg-ink/85 p-4 text-left transition hover:border-ball/60 hover:border-l-ball/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ball/50',
         selected && 'border-ball border-l-ball bg-ball/10',
         className,
       )}

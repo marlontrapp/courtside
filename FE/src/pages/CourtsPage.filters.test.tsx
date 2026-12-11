@@ -76,12 +76,18 @@ describe('CourtsPage filters', () => {
   beforeEach(() => freezeDate())
 
   it('starts unfiltered', async () => {
+    const user = userEvent.setup()
     const fetchMock = mockCourtsApi()
 
     renderPage()
 
     await screen.findByRole('article', { name: 'Court 1 - Guga' })
     const filters = screen.getByRole('region', { name: 'Filters' })
+    expect(within(filters).getByRole('button', { name: 'Date' })).toBeVisible()
+    expect(
+      within(filters).queryByRole('checkbox', { name: 'All' }),
+    ).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'More filters' }))
     expect(within(filters).getByRole('checkbox', { name: 'All' })).toBeChecked()
     expect(within(filters).getByRole('radio', { name: 'All' })).toBeChecked()
     expect(within(filters).getByRole('button', { name: 'Clubs' })).toHaveTextContent(
@@ -108,6 +114,7 @@ describe('CourtsPage filters', () => {
     renderPage()
     await screen.findByRole('article', { name: 'Grass Court' })
 
+    await user.click(screen.getByRole('button', { name: 'More filters' }))
     await user.click(screen.getByRole('checkbox', { name: 'Clay' }))
     await waitFor(() => expect(courtNames()).toEqual(['Court 1 - Guga']))
     expect(lastRequest(fetchMock).get('surface_type')).toBe('CLAY')
@@ -137,6 +144,7 @@ describe('CourtsPage filters', () => {
     renderPage()
     await screen.findByRole('article', { name: 'Court 3 - Indoor' })
 
+    await user.click(screen.getByRole('button', { name: 'More filters' }))
     await user.click(screen.getByRole('radio', { name: 'Indoor' }))
     await waitFor(() => expect(courtNames()).toEqual(['Court 3 - Indoor']))
     expect(lastRequest(fetchMock).get('is_indoor')).toBe('true')
@@ -159,6 +167,7 @@ describe('CourtsPage filters', () => {
       renderPage()
       await screen.findByRole('article', { name: 'Grass Court' })
 
+      await user.click(screen.getByRole('button', { name: 'More filters' }))
       await user.click(screen.getByRole('button', { name: 'Clubs' }))
       const options = within(
         await screen.findByRole('listbox', { name: 'Clubs' }),
@@ -196,6 +205,7 @@ describe('CourtsPage filters', () => {
 
       renderPage()
       await screen.findByRole('article', { name: 'Court 1 - Guga' })
+      await user.click(screen.getByRole('button', { name: 'More filters' }))
       await user.click(screen.getByRole('button', { name: 'Clubs' }))
 
       expect(
@@ -223,6 +233,7 @@ describe('CourtsPage filters', () => {
 
       renderPage()
       await screen.findByRole('article', { name: 'Court 1 - Guga' })
+      await user.click(screen.getByRole('button', { name: 'More filters' }))
       await user.click(screen.getByRole('button', { name: 'Clubs' }))
 
       expect(await screen.findByText(/couldn't load your clubs/i)).toBeInTheDocument()
@@ -534,6 +545,7 @@ describe('CourtsPage filters', () => {
     })
 
     it('applies filters from the URL, ignoring values it cannot use', async () => {
+      const user = userEvent.setup()
       const fetchMock = mockCourtsApi((params) =>
         params.get('club')
           ? only((court) => court.club.id === JARDINS.id)
@@ -550,6 +562,10 @@ describe('CourtsPage filters', () => {
       expect(requestedUrls(fetchMock)[0]).toBe(
         `/api/v1/courts/?surface_type=GRASS&club=${JARDINS.id}&date=2030-01-09&time_from=18%3A00`,
       )
+      expect(screen.getByRole('button', { name: /More filters/ })).toHaveTextContent(
+        '2 active',
+      )
+      await user.click(screen.getByRole('button', { name: /More filters/ }))
       expect(screen.getByRole('checkbox', { name: 'Grass' })).toBeChecked()
       expect(screen.getByRole('radio', { name: 'All' })).toBeChecked()
       expect(screen.getByRole('button', { name: 'Date' })).toHaveTextContent(
@@ -579,6 +595,7 @@ describe('CourtsPage filters', () => {
       renderPage()
       await screen.findByRole('article', { name: 'Grass Court' })
 
+      await user.click(screen.getByRole('button', { name: 'More filters' }))
       await user.click(screen.getByRole('checkbox', { name: 'Grass' }))
 
       expect(await screen.findByRole('status')).toHaveTextContent('Updating courts…')
@@ -602,6 +619,7 @@ describe('CourtsPage filters', () => {
 
       await waitFor(() => expect(lastRequest(fetchMock).toString()).toBe(''))
       expect(pageSearch().toString()).toBe('')
+      await user.click(screen.getByRole('button', { name: 'More filters' }))
       expect(within(filters).getByRole('checkbox', { name: 'All' })).toBeChecked()
       expect(screen.getByRole('button', { name: 'Date' })).toHaveTextContent('Today')
       expect(
@@ -610,36 +628,41 @@ describe('CourtsPage filters', () => {
     })
   })
 
-  it('collapses the panel on small screens, but never hides errors', async () => {
+  it('keeps dates visible and collapses secondary filters without losing selections', async () => {
     const user = userEvent.setup()
     mockCourtsApi()
 
     renderPage()
     await screen.findByRole('article', { name: 'Court 1 - Guga' })
 
-    const toggle = screen.getByRole('button', { name: 'Show' })
+    const toggle = screen.getByRole('button', { name: 'More filters' })
     const body = document.getElementById(toggle.getAttribute('aria-controls')!)!
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(body).toHaveClass('hidden') // `sm:block` keeps it open from the sm breakpoint up
+    expect(body).not.toBeVisible()
+    expect(screen.getByRole('button', { name: 'Date' })).toBeVisible()
 
     await user.click(toggle)
-    expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Fewer filters' })).toHaveAttribute(
       'aria-expanded',
       'true',
     )
-    expect(body).not.toHaveClass('hidden')
-    await user.click(screen.getByRole('button', { name: 'Hide' }))
-    expect(body).toHaveClass('hidden')
+    expect(body).toBeVisible()
+    await user.click(screen.getByRole('checkbox', { name: 'Clay' }))
+    await user.click(screen.getByRole('button', { name: /Fewer filters/ }))
+    expect(body).not.toBeVisible()
+    expect(screen.getByRole('button', { name: /More filters/ })).toHaveTextContent(
+      '1 active',
+    )
+    await user.click(screen.getByRole('button', { name: /More filters/ }))
+    expect(screen.getByRole('checkbox', { name: 'Clay' })).toBeChecked()
+    await user.click(screen.getByRole('button', { name: /Fewer filters/ }))
 
-    // An invalid filter forces the panel open so the message is visible.
-    await user.click(screen.getByRole('button', { name: 'Show' }))
+    // Primary field errors remain visible even with secondary controls collapsed.
     await pickDate(user, 'End date', '2030-01-10')
-    await user.click(screen.getByRole('button', { name: 'Hide' }))
     expect(
       await screen.findByText('Pick a start date for the range.'),
     ).toBeInTheDocument()
-    expect(body).not.toHaveClass('hidden')
-    expect(screen.getByRole('button', { name: 'Hide' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Date' })).toBeVisible()
   })
 
   it('keeps the club-local today when the club is in another timezone', async () => {

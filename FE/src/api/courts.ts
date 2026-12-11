@@ -8,6 +8,7 @@ const clubSummarySchema = z.object({
   name: z.string(),
   slug: z.string(),
   timezone: z.string(),
+  currency: z.string().optional(),
   access_type: z.string(),
 })
 

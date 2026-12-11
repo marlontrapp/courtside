@@ -1,4 +1,7 @@
+import { useId, useState } from 'react'
+
 import { Alert } from '@/components/Alert'
+import { Button } from '@/components/Button'
 import { DatePicker } from '@/components/DatePicker'
 import { FilterGroup, type FilterOption } from '@/components/FilterGroup'
 import { FilterPanel } from '@/components/FilterPanel'
@@ -73,6 +76,12 @@ export function CourtFiltersPanel({
   onClear,
 }: CourtFiltersPanelProps) {
   const activeCount = activeFilterCount(filters)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreId = useId()
+  const moreErrors = !!(errors.surfaces || errors.setting || errors.clubs)
+  const expanded = moreOpen || moreErrors
+  const secondaryCount =
+    filters.surfaces.length + (filters.setting === 'all' ? 0 : 1) + filters.clubs.length
   const update = (patch: Partial<CourtFilters>) => onChange({ ...filters, ...patch })
 
   return (
@@ -81,57 +90,9 @@ export function CourtFiltersPanel({
       activeCount={activeCount}
       onClear={onClear}
       forceOpen={hasErrors(errors)}
+      alwaysVisible
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="space-y-2">
-          <FilterGroup
-            multiple
-            label="Surface"
-            aria-label="Surface"
-            exclusiveValue={ANY_SURFACE}
-            options={SURFACE_OPTIONS}
-            value={filters.surfaces.length > 0 ? filters.surfaces : [ANY_SURFACE]}
-            onChange={(next) =>
-              update({
-                surfaces: next.filter((value): value is Surface => value !== ANY_SURFACE),
-              })
-            }
-          />
-          <FieldError message={errors.surfaces} />
-        </div>
-
-        <div className="space-y-2">
-          <FilterGroup
-            label="Setting"
-            aria-label="Setting"
-            options={SETTING_OPTIONS}
-            value={filters.setting}
-            onChange={(setting) => update({ setting })}
-          />
-          <FieldError message={errors.setting} />
-        </div>
-      </div>
-
-      <Select
-        multiple
-        label="Clubs"
-        placeholder="All clubs"
-        searchPlaceholder="Search clubs…"
-        options={clubOptions}
-        selectedOptions={selectedClubOptions}
-        value={filters.clubs}
-        onChange={(clubs) => update({ clubs })}
-        onSearchChange={onClubsOpen}
-        filterLocally
-        searchDebounceMs={0}
-        loading={clubsLoading}
-        error={errors.clubs}
-        hint={
-          clubsError ? "Couldn't load your clubs. Close and reopen to retry." : undefined
-        }
-      />
-
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <DatePicker
           label="Date"
           placeholder="Today"
@@ -139,17 +100,15 @@ export function CourtFiltersPanel({
           min={today}
           onChange={(dateFrom) => update({ dateFrom })}
           error={errors.dateFrom}
-          hint="Leave empty for today."
         />
         <DatePicker
           label="End date"
-          placeholder="No end date"
+          placeholder="Same day"
           value={filters.dateTo}
           min={filters.dateFrom || today}
           max={filters.dateFrom ? maxRangeEnd(filters.dateFrom) : undefined}
           onChange={(dateTo) => update({ dateTo })}
           error={errors.dateTo}
-          hint={`Optional — ranges span up to ${MAX_WINDOW_DAYS} days.`}
         />
         <Select
           label="Earliest start"
@@ -168,6 +127,80 @@ export function CourtFiltersPanel({
           value={filters.timeTo}
           onChange={(timeTo) => update({ timeTo })}
           error={errors.timeTo}
+        />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-fog">
+          Club-local times · Up to {MAX_WINDOW_DAYS} days
+        </p>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={expanded}
+          aria-controls={moreId}
+          disabled={moreErrors}
+          onClick={() => setMoreOpen(!expanded)}
+        >
+          {expanded ? 'Fewer filters' : 'More filters'}
+          {secondaryCount > 0 ? ` (${secondaryCount} active)` : ''}
+        </Button>
+      </div>
+      <div
+        id={moreId}
+        hidden={!expanded}
+        className="space-y-5 border-t border-line/20 pt-5"
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="space-y-2">
+            <FilterGroup
+              multiple
+              label="Surface"
+              aria-label="Surface"
+              exclusiveValue={ANY_SURFACE}
+              options={SURFACE_OPTIONS}
+              value={filters.surfaces.length > 0 ? filters.surfaces : [ANY_SURFACE]}
+              onChange={(next) =>
+                update({
+                  surfaces: next.filter(
+                    (value): value is Surface => value !== ANY_SURFACE,
+                  ),
+                })
+              }
+            />
+            <FieldError message={errors.surfaces} />
+          </div>
+
+          <div className="space-y-2">
+            <FilterGroup
+              label="Setting"
+              aria-label="Setting"
+              options={SETTING_OPTIONS}
+              value={filters.setting}
+              onChange={(setting) => update({ setting })}
+            />
+            <FieldError message={errors.setting} />
+          </div>
+        </div>
+
+        <Select
+          multiple
+          label="Clubs"
+          placeholder="All clubs"
+          searchPlaceholder="Search clubs…"
+          options={clubOptions}
+          selectedOptions={selectedClubOptions}
+          value={filters.clubs}
+          onChange={(clubs) => update({ clubs })}
+          onSearchChange={onClubsOpen}
+          filterLocally
+          searchDebounceMs={0}
+          loading={clubsLoading}
+          error={errors.clubs}
+          hint={
+            clubsError
+              ? "Couldn't load your clubs. Close and reopen to retry."
+              : undefined
+          }
         />
       </div>
 

@@ -62,6 +62,9 @@ export function CourtCard({ court, onBook }: CourtCardProps) {
           </h3>
           <p className="mt-1 text-sm text-mist">{courtFeatures(court)}</p>
           {pricing ? <p className="mt-1 text-sm text-fog">{pricing}</p> : null}
+          {pricing && !court.club.currency ? (
+            <p className="mt-1 text-xs text-fog">Currency not specified</p>
+          ) : null}
         </div>
         <Badge tone={slotCount > 0 ? 'accent' : 'muted'} className="shrink-0">
           {slotCount > 0 ? plural(slotCount, 'slot') : 'No slots'}

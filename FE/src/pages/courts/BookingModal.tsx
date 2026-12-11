@@ -285,7 +285,7 @@ function BookingDialog({ court, slot, onClose }: BookingDialogProps) {
           <Checkbox
             label={
               Number.isFinite(fee) && fee > 0
-                ? `Include lighting (+${formatAmount(fee)} / hour)`
+                ? `Include lighting (+${formatAmount(fee, court.club.currency)} / hour)`
                 : 'Include lighting (no extra charge)'
             }
             {...register('includesLighting')}
@@ -350,9 +350,12 @@ function BookingDialog({ court, slot, onClose }: BookingDialogProps) {
             <p className="mt-1 text-xs text-fog">
               Confirmed right away — payment isn't taken online yet.
             </p>
+            {!court.club.currency ? (
+              <p className="mt-1 text-xs text-fog">Currency not specified by the club.</p>
+            ) : null}
           </div>
           <p className="shrink-0 text-2xl font-medium text-line" aria-live="polite">
-            {total === null ? '—' : formatAmount(total)}
+            {total === null ? '—' : formatAmount(total, court.club.currency)}
           </p>
         </div>
 
@@ -389,7 +392,10 @@ function BookingConfirmation({
         ? reservation.guests.map(playerDisplayName).join(', ')
         : 'None',
     ],
-    ['Total', formatAmount(Number(reservation.total_price))],
+    [
+      'Total',
+      formatAmount(Number(reservation.total_price), reservation.court.club.currency),
+    ],
   ]
 
   return (

@@ -39,6 +39,7 @@ class ClubRegistrationAPITests(APITestCase):
                 "slug": "ibirapuera-tennis-center",
                 "address": "Av. Pedro Álvares Cabral, SP",
                 "timezone": "America/Sao_Paulo",
+                "currency": "",
                 "access_type": "OPEN",
                 "cancellation_window_hours": 24,
                 "is_active": True,
