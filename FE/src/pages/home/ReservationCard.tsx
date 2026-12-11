@@ -120,8 +120,13 @@ export function ReservationCard({
         <div>
           <p className="text-xs font-medium tracking-wide text-fog uppercase">Total</p>
           <p className="mt-1 text-base font-medium text-line">
-            {Number.isFinite(price) ? formatAmount(price) : '—'}
+            {Number.isFinite(price)
+              ? formatAmount(price, reservation.court.club.currency)
+              : '—'}
           </p>
+          {!reservation.court.club.currency ? (
+            <p className="mt-1 text-xs text-fog">Currency not specified</p>
+          ) : null}
         </div>
 
         {history ? (

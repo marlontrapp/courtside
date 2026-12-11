@@ -9,6 +9,7 @@ import {
   dayLabel,
   describeCourtsError,
   formatDay,
+  formatAmount,
   groupSlotsByDay,
   groupCourtsByClub,
   isSessionError,
@@ -51,6 +52,20 @@ describe('labels', () => {
 })
 
 describe('courtPricing', () => {
+  it('uses the club currency for rates and fees without inferring it from location', () => {
+    expect(courtPricing(makeCourt({ club: makeClub({ currency: 'BRL' }) }))).toContain(
+      'BRL',
+    )
+    expect(
+      courtPricing(
+        makeCourt({ club: makeClub({ currency: 'EUR' }), lighting_fee: '5.00' }),
+      ),
+    ).toMatch(/EUR.*120\.00.*EUR.*5\.00/)
+    expect(formatAmount(25, 'EUR').replace(/\s/g, ' ')).toBe('EUR 25.00')
+    expect(formatAmount(25)).toBe('25.00')
+    expect(formatAmount(25, 'bad-code')).toBe('25.00')
+    expect(formatAmount(1250, 'JPY').replace(/\s/g, ' ')).toBe('JPY 1,250')
+  })
   it('shows the hourly rate and the lighting fee', () => {
     expect(
       courtPricing(makeCourt({ hourly_rate: '120.00', lighting_fee: '30.00' })),

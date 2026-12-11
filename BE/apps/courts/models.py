@@ -8,6 +8,7 @@ from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateRangeField, DateTimeRangeField, RangeOperators
 from django.contrib.postgres.indexes import GinIndex
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Exists, Func, OuterRef, Q
 from django.db.models.functions import Concat, Lower
@@ -60,6 +61,11 @@ class Club(TimeStampedUUIDModel):
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, unique=True)
     timezone = models.CharField(max_length=64, default="America/Sao_Paulo")
+    currency = models.CharField(
+        max_length=3, blank=True, default="",
+        validators=[RegexValidator(r"^[A-Z]{3}$", "Use a three-letter uppercase currency code, e.g. BRL or EUR.")],
+        help_text=_("ISO 4217 currency for all court rates and fees. Leave blank if not yet configured."),
+    )
     address = models.TextField(blank=True)
     cancellation_window_hours = models.PositiveIntegerField(
         default=24,

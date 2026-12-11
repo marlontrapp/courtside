@@ -15,6 +15,8 @@ export type FilterPanelProps = {
    * user has to see to fix). Disables the Show/Hide toggle meanwhile.
    */
   forceOpen?: boolean
+  /** Keep primary search controls visible on every screen size. */
+  alwaysVisible?: boolean
   children: ReactNode
   className?: string
 }
@@ -29,6 +31,7 @@ export function FilterPanel({
   activeCount,
   onClear,
   forceOpen = false,
+  alwaysVisible = false,
   children,
   className,
 }: FilterPanelProps) {
@@ -40,7 +43,7 @@ export function FilterPanel({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn('space-y-5 border border-line/15 bg-ink/20 p-4 sm:p-5', className)}
+      className={cn('space-y-5 border border-line/30 bg-ink/80 p-4 sm:p-5', className)}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -62,21 +65,26 @@ export function FilterPanel({
               Clear filters
             </Button>
           ) : null}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="sm:hidden"
-            aria-expanded={open}
-            aria-controls={bodyId}
-            onClick={() => setExpanded(!open)}
-            disabled={forceOpen}
-          >
-            {open ? 'Hide' : 'Show'}
-          </Button>
+          {!alwaysVisible ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="sm:hidden"
+              aria-expanded={open}
+              aria-controls={bodyId}
+              onClick={() => setExpanded(!open)}
+              disabled={forceOpen}
+            >
+              {open ? 'Hide' : 'Show'}
+            </Button>
+          ) : null}
         </div>
       </div>
 
-      <div id={bodyId} className={cn('space-y-5 sm:block', open ? 'block' : 'hidden')}>
+      <div
+        id={bodyId}
+        className={cn('space-y-5 sm:block', open || alwaysVisible ? 'block' : 'hidden')}
+      >
         {children}
       </div>
     </section>

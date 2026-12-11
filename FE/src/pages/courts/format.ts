@@ -59,23 +59,30 @@ const amountFormat = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 })
 
-/** "1,250.50" — the API sends no currency, so none is shown. */
-export function formatAmount(amount: number): string {
+/** Keep the currency code explicit; never guess a currency from the club's timezone. */
+export function formatAmount(amount: number, currency?: string): string {
+  if (currency && /^[A-Z]{3}$/.test(currency)) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'code',
+    }).format(amount)
+  }
   return amountFormat.format(amount)
 }
 
 /**
- * "120.00 / hour · +30.00 lighting". The API sends no currency, so none is shown.
+ * "BRL 120.00 / hour · +BRL 30.00 lighting" when a currency is configured.
  * Returns null when the club hasn't set a rate (0.00) or it can't be parsed.
  */
 export function courtPricing(court: Court): string | null {
   const rate = parseAmount(court.hourly_rate)
   if (rate === null || rate <= 0) return null
 
-  const parts = [`${amountFormat.format(rate)} / hour`]
+  const parts = [`${formatAmount(rate, court.club.currency)} / hour`]
   const fee = parseAmount(court.lighting_fee)
   if (court.has_lighting && fee !== null && fee > 0) {
-    parts.push(`+${amountFormat.format(fee)} lighting`)
+    parts.push(`+${formatAmount(fee, court.club.currency)} lighting`)
   }
   return parts.join(' · ')
 }
